@@ -24,10 +24,13 @@ You are an expert HR recruiter. Analyze the following resume text and extract th
 The JSON object MUST have these exact keys and types:
 {
   "role": "string (the primary job title they are applying for or suited for, e.g., 'Computer Vision Engineer')",
-  "skills": ["array of strings", "max 15 key technical/soft skills"],
+  "technical_skills": ["array of strings", "max 10 hard technical skills extracted"],
+  "soft_skills": ["array of strings", "max 5 interpersonal/soft skills extracted"],
   "experience_level": "string ('Entry', 'Mid-Level', 'Senior', 'Executive')",
-  "preferred_locations": ["array of strings (extracted locations)"],
-  "feedback": "string (A detailed, constructive 2-3 sentence assessment of the resume's strengths and weaknesses. Be specific instead of abstract)",
+  "ats_score": number (a simulated ATS score from 0 to 100 based on standard formatting and content rules),
+  "strengths": ["array of strings", "3-4 key highlights of the resume"],
+  "weaknesses": ["array of strings", "2-3 areas that need more detail or better formatting"],
+  "feedback": "string (A detailed, constructive 2-3 sentence assessment of the resume's overall impact. Be specific)",
   "improvement_tips": ["array of strings", "exactly 3 specific, actionable tips to improve their resume or profile for their target role"]
 }
 

@@ -15,7 +15,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import KanbanPage from './pages/KanbanPage';
-import JobDiscoveryPage from './pages/JobDiscoveryPage';
+import AICenterPage from './pages/AICenterPage';
 
 export default function App() {
   return (
@@ -47,10 +47,10 @@ export default function App() {
             }
           />
           <Route
-            path="/discovery"
+            path="/ai-center"
             element={
               <ProtectedRoute>
-                <JobDiscoveryPage />
+                <AICenterPage />
               </ProtectedRoute>
             }
           />

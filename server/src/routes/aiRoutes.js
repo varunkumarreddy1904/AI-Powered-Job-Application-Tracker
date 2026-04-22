@@ -29,9 +29,39 @@ const upload = multer({
 });
 
 /**
- * Main Endpoint for AI Resume Matcher
- * Requires Authentication.
+ * Dedicated Endpoint for Resume Analysis Feedback
+ * Returns only the profile/feedback without fetching matched jobs.
  */
+router.post('/analyze-only', verifyToken, upload.single('resume'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Please upload a PDF resume.' });
+    }
+
+    console.log('[AI Analysis] Step 1: Parsing PDF...');
+    const resumeText = await extractTextFromPDF(req.file.buffer);
+    if (!resumeText || resumeText.length < 50) {
+      return res.status(400).json({ success: false, message: 'Could not extract enough text from the PDF.' });
+    }
+
+    console.log('[AI Analysis] Step 2: Extracting detailed profile with Ollama...');
+    const aiProfile = await analyzeResume(resumeText);
+    
+    res.status(200).json({
+      success: true,
+      message: 'Resume Analysis complete.',
+      data: aiProfile
+    });
+
+  } catch (error) {
+    if (error.message.includes('Only PDF files')) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    console.error('[AI Analysis Error]', error);
+    next(error);
+  }
+});
+
 router.post('/analyze-and-match', verifyToken, upload.single('resume'), async (req, res, next) => {
   try {
     if (!req.file) {

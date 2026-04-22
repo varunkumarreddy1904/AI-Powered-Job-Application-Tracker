@@ -17,28 +17,64 @@ const BASE_URL = 'https://api.adzuna.com/v1/api/jobs/in/search/1'; // Using 'in'
  * @returns {Promise<Array>} Array of job listings
  */
 async function fetchJobsFromAdzuna(aiProfile) {
-  try {
-    if (!ADZUNA_APP_ID || !ADZUNA_APP_KEY) {
-      throw new Error('Adzuna credentials missing from environment variables.');
-    }
+  // --- MOCK MODE: If credentials are missing, return high-quality sample data ---
+  if (!ADZUNA_APP_ID || !ADZUNA_APP_KEY || ADZUNA_APP_ID === 'your_app_id_here') {
+    console.warn('[jobService] Adzuna credentials missing. Using Mock Mode with sample jobs.');
+    
+    // Simulate a network delay for realism
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Build search query based on role and top 3 skills
+    const role = aiProfile.role || 'Software Engineer';
+    
+    return [
+      {
+        id: 'mock-1',
+        company_name: 'TechFlow Systems',
+        role: `Senior ${role}`,
+        job_link: 'https://example.com/job/1',
+        location: 'Remote / Bangalore',
+        description: `We are looking for a ${role} to join our high-growth team. You should have experience with ${aiProfile.technical_skills?.slice(0, 3).join(', ') || 'modern web technologies'}.`,
+        date_created: new Date().toISOString()
+      },
+      {
+        id: 'mock-2',
+        company_name: 'Creative Pulse',
+        role: `${role} Lead`,
+        job_link: 'https://example.com/job/2',
+        location: 'Hyderabad, India',
+        description: `Join us as a ${role} Lead and help shape the future of our product. Expertise in ${aiProfile.technical_skills?.[0] || 'software architecture'} is required.`,
+        date_created: new Date().toISOString()
+      },
+      {
+        id: 'mock-3',
+        company_name: 'Stellar Labs',
+        role: `Associate ${role}`,
+        job_link: 'https://example.com/job/3',
+        location: 'Mumbai (Hybrid)',
+        description: `Exciting opportunity for a ${role} to work on cutting-edge AI projects. Candidates with ${aiProfile.soft_skills?.[0] || 'good communication'} skills are preferred.`,
+        date_created: new Date().toISOString()
+      }
+    ];
+  }
+
+  try {
+    // Build search query based on role and technical skills
     let whatQuery = aiProfile.role || '';
-    if (aiProfile.skills && aiProfile.skills.length > 0) {
-      whatQuery += ' ' + aiProfile.skills.slice(0, 3).join(' ');
+    const skills = aiProfile.technical_skills || aiProfile.skills || [];
+    if (skills.length > 0) {
+      whatQuery += ' ' + skills.slice(0, 3).join(' ');
     }
 
     const response = await axios.get(BASE_URL, {
       params: {
         app_id: ADZUNA_APP_ID,
         app_key: ADZUNA_APP_KEY,
-        results_per_page: 15, // Fetch 15 to ensure we have enough to score and find top 10
+        results_per_page: 15,
         what: whatQuery.trim(),
         'content-type': 'application/json'
       }
     });
 
-    // Transform Adzuna specific response into our generic schema
     const jobs = response.data.results.map(job => ({
       id: job.id,
       company_name: job.company?.display_name || 'Unknown Company',
